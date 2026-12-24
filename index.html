@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JobSort AKA — Analisis Selection Sort vs Quick Sort (LinkedIn Jobs)</title>
+  <link rel="stylesheet" href="styles/main.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-badge">in</div>
+        <div>
+          <h1>LinkedIn Job Portal &amp; Benchmark Sorting</h1>
+          <p class="subtitle">
+            Studi Kasus #67 — Pengurutan <code>listed_time</code> (Selection Sort Iteratif vs Quick Sort Rekursif)
+          </p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span class="pill pill-blue" id="dataset-badge">Memuat dataset...</span>
+        <label class="btn btn-outline btn-sm upload-label" title="Opsional: Muat file CSV dataset LinkedIn lain">
+          Muat CSV Kustom
+          <input type="file" id="csv-upload-input" accept=".csv" hidden />
+        </label>
+        <button type="button" id="reset-dataset-btn" class="btn btn-ghost btn-sm hidden">
+          Reset ke Dataset Asli
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-layout">
+    <!-- Ringkasan Dataset & Normalisasi -->
+    <section class="card normalization-bar" aria-label="Status Normalisasi Data">
+      <div class="norm-item">
+        <span class="norm-label">Sumber Data</span>
+        <strong id="norm-source">linkedin_postings_sample.json</strong>
+      </div>
+      <div class="norm-item">
+        <span class="norm-label">Total Record</span>
+        <strong id="norm-total">-</strong>
+      </div>
+      <div class="norm-item">
+        <span class="norm-label"><code>listed_time</code> Valid</span>
+        <strong id="norm-valid">-</strong>
+      </div>
+      <div class="norm-item">
+        <span class="norm-label">Waktu Kosong / Invalid</span>
+        <strong id="norm-invalid">-</strong>
+      </div>
+      <div class="norm-item">
+        <span class="norm-label">Perusahaan Kosong</span>
+        <strong id="norm-company-empty">-</strong>
+      </div>
+      <div class="norm-item">
+        <span class="norm-label">Format Terdeteksi</span>
+        <strong id="norm-formats">-</strong>
+      </div>
+    </section>
+
+    <!-- Panel Kontrol Sorting & Strategy Pattern -->
+    <section class="grid-two">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>1. Konfigurasi Pengurutan (Strategy Pattern)</h2>
+            <p class="card-desc">
+              Pilih strategi algoritma, arah urutan <code>listed_time</code>, ukuran data uji <em>n</em>, dan skenario kasus.
+            </p>
+          </div>
+          <span class="pill pill-slate" id="active-strategy-pill">Strategy: -</span>
+        </div>
+
+        <form id="sort-controls-form" class="controls-grid">
+          <div class="form-group">
+            <label for="algorithm-select">Algoritma (Strategy)</label>
+            <select id="algorithm-select">
+              <option value="quick-sort">Quick Sort (Rekursif — Pivot Akhir)</option>
+              <option value="selection-sort">Selection Sort (Iteratif)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="direction-select">Urutan Waktu Posting (<code>listed_time</code>)</label>
+            <select id="direction-select">
+              <option value="desc">Terbaru ke Terlama (Descending)</option>
+              <option value="asc">Terlama ke Terbaru (Ascending)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="size-select">Ukuran Data Uji (<em>n</em>)</label>
+            <div class="size-input-row">
+              <select id="size-select">
+                <option value="100">n = 100</option>
+                <option value="250">n = 250</option>
+                <option value="400" selected>n = 400</option>
+                <option value="600">n = 600</option>
+                <option value="800">n = 800</option>
+                <option value="1000">n = 1000</option>
+                <option value="custom">Kustom (mis. uji bootstrap)...</option>
+              </select>
+              <input
+                type="number"
+                id="custom-size-input"
+                class="hidden"
+                min="10"
+                max="10000"
+                value="3000"
+                aria-label="Ukuran data kustom"
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="scenario-select">Skenario Uji</label>
+            <select id="scenario-select">
+              <option value="average" selected>Average Case (Acak Alami Dataset)</option>
+              <option value="best">Best Case</option>
+              <option value="worst">Worst Case</option>
+            </select>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="run-sort-btn" class="btn btn-primary">
+              Urutkan Lowongan Sekarang
+            </button>
+            <button type="button" id="swap-compare-btn" class="btn btn-outline">
+              Tukar Strategi &amp; Bandingkan
+            </button>
+          </div>
+        </form>
+
+        <div class="scenario-note" id="scenario-note">
+          Pilih parameter lalu klik <strong>Urutkan Lowongan Sekarang</strong>.
+        </div>
+      </div>
+
+      <!-- Panel Metrik Eksekusi Tunggal -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2>2. Metrik Eksekusi Algoritma</h2>
+            <p class="card-desc">
+              Waktu diukur menggunakan <code>performance.now()</code> hanya pada inti algoritma sorting (tanpa fetch, duplikasi array, atau render DOM).
+            </p>
+          </div>
+          <span class="pill pill-green" id="prep-method-pill">-</span>
+        </div>
+
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="metric-label">Waktu Eksekusi Inti</span>
+            <strong class="metric-value" id="metric-time">-</strong>
+            <span class="metric-sub" id="metric-complexity">-</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Jumlah Perbandingan</span>
+            <strong class="metric-value" id="metric-comparisons">-</strong>
+            <span class="metric-sub">comparisons</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Jumlah Pertukaran</span>
+            <strong class="metric-value" id="metric-swaps">-</strong>
+            <span class="metric-sub">swaps</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Verifikasi Terurut</span>
+            <strong class="metric-value" id="metric-verified">-</strong>
+            <span class="metric-sub" id="metric-sample-info">Menunggu eksekusi</span>
+          </div>
+        </div>
+
+        <div class="comparison-banner hidden" id="last-comparison-banner"></div>
+      </div>
+    </section>
+
+    <!-- Panel Benchmark & Grafik -->
+    <section class="card benchmark-section">
+      <div class="card-header">
+        <div>
+          <h2>3. Benchmark &amp; Grafik Kompleksitas (<em>n</em> = 100 s.d. 1000)</h2>
+          <p class="card-desc">
+            Menjalankan kedua strategi (<code>SelectionSortStrategy</code> &amp; <code>QuickSortStrategy</code>) melalui <code>JobSorterContext</code> pada 6 ukuran data asli.
+          </p>
+        </div>
+        <div class="benchmark-controls">
+          <label class="inline-field">
+            <span>Skenario:</span>
+            <select id="bench-scenario-select">
+              <option value="average" selected>Average Case</option>
+              <option value="best">Best Case</option>
+              <option value="worst">Worst Case</option>
+            </select>
+          </label>
+          <label class="inline-field">
+            <span>Repetisi:</span>
+            <select id="bench-trials-select" title="Jumlah pengulangan pengukuran inti (cloning array dilakukan di luar timer setiap iterasi)">
+              <option value="1">1x (tunggal)</option>
+              <option value="5" selected>5x (rata-rata)</option>
+              <option value="10">10x (rata-rata)</option>
+            </select>
+          </label>
+          <button type="button" id="run-benchmark-btn" class="btn btn-primary">
+            Jalankan Benchmark (6 Ukuran)
+          </button>
+        </div>
+      </div>
+
+      <div id="benchmark-progress" class="progress-bar-wrap hidden">
+        <div class="progress-text" id="benchmark-progress-text">Menjalankan benchmark...</div>
+        <div class="progress-track">
+          <div class="progress-fill" id="benchmark-progress-fill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <div class="benchmark-grid">
+        <div class="chart-panel">
+          <div class="chart-toolbar">
+            <div class="tab-group" role="tablist">
+              <button type="button" class="tab-btn active" data-chart-metric="time">
+                Grafik Waktu Eksekusi (ms)
+              </button>
+              <button type="button" class="tab-btn" data-chart-metric="comparisons">
+                Grafik Perbandingan (Comparisons)
+              </button>
+            </div>
+            <button type="button" id="download-chart-btn" class="btn btn-outline btn-sm" disabled>
+              Simpan Grafik (.png)
+            </button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="benchmark-chart" aria-label="Grafik perbandingan waktu eksekusi Selection Sort dan Quick Sort"></canvas>
+            <div id="chart-placeholder" class="chart-placeholder">
+              Klik <strong>Jalankan Benchmark (6 Ukuran)</strong> untuk menampilkan grafik &amp; tabel hasil uji pada <em>n</em> = 100, 250, 400, 600, 800, 1000.
+            </div>
+          </div>
+        </div>
+
+        <div class="table-panel">
+          <h3>Tabel Ringkasan Hasil Uji</h3>
+          <div class="table-scroll">
+            <table class="results-table" id="benchmark-table">
+              <thead>
+                <tr>
+                  <th rowspan="2">Ukuran (<em>n</em>)</th>
+                  <th rowspan="2">Persiapan Data</th>
+                  <th colspan="2">Selection Sort (Iteratif)</th>
+                  <th colspan="2">Quick Sort (Rekursif)</th>
+                  <th rowspan="2">Rasio Waktu (Sel / Quick)</th>
+                </tr>
+                <tr>
+                  <th>Waktu (ms)</th>
+                  <th>Comparisons</th>
+                  <th>Waktu (ms)</th>
+                  <th>Comparisons</th>
+                </tr>
+              </thead>
+              <tbody id="benchmark-tbody">
+                <tr>
+                  <td colspan="7" class="empty-cell">Belum ada hasil benchmark.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p class="table-footnote">
+            Catatan: Skenario <strong>Best Case</strong> untuk Quick Sort (pivot elemen akhir) menyusun permutasi balanced-pivot agar partisi seimbang O(n log n); <strong>Worst Case</strong> menyusun data terurut monoton agar partisi tidak seimbang O(n²).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daftar Lowongan Kerja (Job Portal View) -->
+    <section class="card jobs-section">
+      <div class="card-header">
+        <div>
+          <h2>4. Daftar Lowongan Kerja Terurut</h2>
+          <p class="card-desc" id="jobs-list-subtitle">
+            Menampilkan hasil pengurutan berdasarkan waktu posting (<code>listed_time</code>).
+          </p>
+        </div>
+        <div class="jobs-toolbar">
+          <input
+            type="search"
+            id="job-search-input"
+            class="search-input"
+            placeholder="Filter judul atau perusahaan..."
+            aria-label="Filter lowongan"
+          />
+          <div class="pagination-controls">
+            <button type="button" id="prev-page-btn" class="btn btn-outline btn-sm">Prev</button>
+            <span id="page-indicator" class="page-indicator">Hal 1 / 1</span>
+            <button type="button" id="next-page-btn" class="btn btn-outline btn-sm">Next</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="jobs-list" class="jobs-list"></div>
+    </section>
+  </main>
+
+  <footer class="container footer">
+    <p>
+      Tugas Besar Analisis Kompleksitas Algoritma — Implementasi manual Selection Sort &amp; Quick Sort dengan Strategy Pattern pada dataset LinkedIn Job Postings 2023–2024.
+    </p>
+  </footer>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
