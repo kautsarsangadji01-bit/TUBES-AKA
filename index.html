@@ -1,11 +1,13 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>JobSort AKA — Analisis Selection Sort vs Quick Sort (LinkedIn Jobs)</title>
   <link rel="stylesheet" href="styles/main.css" />
 </head>
+
 <body>
   <header class="topbar">
     <div class="container topbar-inner">
@@ -67,7 +69,8 @@
           <div>
             <h2>1. Konfigurasi Pengurutan (Strategy Pattern)</h2>
             <p class="card-desc">
-              Pilih strategi algoritma, arah urutan <code>listed_time</code>, ukuran data uji <em>n</em>, dan skenario kasus.
+              Pilih strategi algoritma, arah urutan <code>listed_time</code>, ukuran data uji <em>n</em>, dan skenario
+              kasus.
             </p>
           </div>
           <span class="pill pill-slate" id="active-strategy-pill">Strategy: -</span>
@@ -102,15 +105,8 @@
                 <option value="1000">n = 1000</option>
                 <option value="custom">Kustom (mis. uji bootstrap)...</option>
               </select>
-              <input
-                type="number"
-                id="custom-size-input"
-                class="hidden"
-                min="10"
-                max="10000"
-                value="3000"
-                aria-label="Ukuran data kustom"
-              />
+              <input type="number" id="custom-size-input" class="hidden" min="10" max="10000" value="3000"
+                aria-label="Ukuran data kustom" />
             </div>
           </div>
 
@@ -144,7 +140,8 @@
           <div>
             <h2>2. Metrik Eksekusi Algoritma</h2>
             <p class="card-desc">
-              Waktu diukur menggunakan <code>performance.now()</code> hanya pada inti algoritma sorting (tanpa fetch, duplikasi array, atau render DOM).
+              Waktu diukur menggunakan <code>performance.now()</code> hanya pada inti algoritma sorting (tanpa fetch,
+              duplikasi array, atau render DOM).
             </p>
           </div>
           <span class="pill pill-green" id="prep-method-pill">-</span>
@@ -183,7 +180,8 @@
         <div>
           <h2>3. Benchmark &amp; Grafik Kompleksitas (<em>n</em> = 100 s.d. 1000)</h2>
           <p class="card-desc">
-            Menjalankan kedua strategi (<code>SelectionSortStrategy</code> &amp; <code>QuickSortStrategy</code>) melalui <code>JobSorterContext</code> pada 6 ukuran data asli.
+            Menjalankan kedua strategi (<code>SelectionSortStrategy</code> &amp; <code>QuickSortStrategy</code>) melalui
+            <code>JobSorterContext</code> pada 6 ukuran data asli.
           </p>
         </div>
         <div class="benchmark-controls">
@@ -197,7 +195,8 @@
           </label>
           <label class="inline-field">
             <span>Repetisi:</span>
-            <select id="bench-trials-select" title="Jumlah pengulangan pengukuran inti (cloning array dilakukan di luar timer setiap iterasi)">
+            <select id="bench-trials-select"
+              title="Jumlah pengulangan pengukuran inti (cloning array dilakukan di luar timer setiap iterasi)">
               <option value="1">1x (tunggal)</option>
               <option value="5" selected>5x (rata-rata)</option>
               <option value="10">10x (rata-rata)</option>
@@ -232,9 +231,11 @@
             </button>
           </div>
           <div class="canvas-wrap">
-            <canvas id="benchmark-chart" aria-label="Grafik perbandingan waktu eksekusi Selection Sort dan Quick Sort"></canvas>
+            <canvas id="benchmark-chart"
+              aria-label="Grafik perbandingan waktu eksekusi Selection Sort dan Quick Sort"></canvas>
             <div id="chart-placeholder" class="chart-placeholder">
-              Klik <strong>Jalankan Benchmark (6 Ukuran)</strong> untuk menampilkan grafik &amp; tabel hasil uji pada <em>n</em> = 100, 250, 400, 600, 800, 1000.
+              Klik <strong>Jalankan Benchmark (6 Ukuran)</strong> untuk menampilkan grafik &amp; tabel hasil uji pada
+              <em>n</em> = 100, 250, 400, 600, 800, 1000.
             </div>
           </div>
         </div>
@@ -266,7 +267,9 @@
             </table>
           </div>
           <p class="table-footnote">
-            Catatan: Skenario <strong>Best Case</strong> untuk Quick Sort (pivot elemen akhir) menyusun permutasi balanced-pivot agar partisi seimbang O(n log n); <strong>Worst Case</strong> menyusun data terurut monoton agar partisi tidak seimbang O(n²).
+            Catatan: Skenario <strong>Best Case</strong> untuk Quick Sort (pivot elemen akhir) menyusun permutasi
+            balanced-pivot agar partisi seimbang O(n log n); <strong>Worst Case</strong> menyusun data terurut monoton
+            agar partisi tidak seimbang O(n²).
           </p>
         </div>
       </div>
@@ -282,13 +285,8 @@
           </p>
         </div>
         <div class="jobs-toolbar">
-          <input
-            type="search"
-            id="job-search-input"
-            class="search-input"
-            placeholder="Filter judul atau perusahaan..."
-            aria-label="Filter lowongan"
-          />
+          <input type="search" id="job-search-input" class="search-input" placeholder="Filter judul atau perusahaan..."
+            aria-label="Filter lowongan" />
           <div class="pagination-controls">
             <button type="button" id="prev-page-btn" class="btn btn-outline btn-sm">Prev</button>
             <span id="page-indicator" class="page-indicator">Hal 1 / 1</span>
@@ -303,10 +301,12 @@
 
   <footer class="container footer">
     <p>
-      Tugas Besar Analisis Kompleksitas Algoritma — Implementasi manual Selection Sort &amp; Quick Sort dengan Strategy Pattern pada dataset LinkedIn Job Postings 2023–2024.
+      Tugas Besar Analisis Kompleksitas Algoritma — Implementasi manual Selection Sort &amp; Quick Sort dengan Strategy
+      Pattern pada dataset LinkedIn Job Postings 2023–2024.
     </p>
   </footer>
 
   <script type="module" src="src/main.js"></script>
 </body>
+
 </html>
