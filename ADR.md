@@ -52,6 +52,17 @@ Perbandingan jumlah perbandingan (*comparisons*) teoretis untuk elemen berbeda:
 
 > *Catatan:* Pada implementasi di proyek ini, comparator menambahkan `_sampleUid` sebagai *tie-breaker* unik sehingga angka worst case Quick Sort Lomuto berpivot akhir tepat sama dengan $n(n-1)/2$. Untuk data skala penuh `123.849` baris, Selection Sort membutuhkan ribuan kali lebih banyak perbandingan dibanding Quick Sort rata-rata.
 
+### Bukti Empiris Benchmark Aplikasi (`n = 1.000`, Repetisi `5x`)
+Pengujian langsung di browser lokal (`http://localhost:8080/`, terdokumentasi di [README.md](README.md)) memperkuat keputusan ini:
+
+| Skenario (`n = 1.000`) | Selection Sort | Quick Sort (Lomuto Pivot Akhir) | Perbandingan |
+| :--- | :---: | :---: | :--- |
+| **Best Case** *(QS: balanced-pivot)* | `1.62 ms` (`499.500` comp) | `0.040 ms` (`7.987` comp) | QS **`40.50×` lebih cepat**, **`62.54×` lebih sedikit perbandingan** |
+| **Average Case** *(data acak alami)* | `1.82 ms` (`499.500` comp) | `0.100 ms` (`9.800` comp) | QS **`18.20×` lebih cepat**, **`50.97×` lebih sedikit perbandingan** |
+| **Worst Case** *(QS: terurut monoton)* | `2.52 ms` (`499.500` comp) | `2.70 ms` (`499.500` comp) | QS **`0.93×`** (sedikit lebih lambat; **`27.00×`** lebih lambat dari *Average Case*-nya sendiri) |
+
+Hasil *Worst Case* membuktikan secara nyata mengapa Quick Sort naif berpivot tetap **tidak boleh** dipakai langsung di produksi tanpa strategi mitigasi di Bagian 4.
+
 ### B. *Cache Locality* & Faktor Konstanta Rendah
 Quick Sort memproses sub-array secara berurutan di memori (*in-place sequential scan*) sehingga memiliki **CPU cache locality** yang baik dan faktor konstanta kecil. Selain itu, ukuran kerja menyusut secara eksponensial pada partisi yang seimbang.
 
